@@ -1,14 +1,18 @@
 package main
 
 import (
+	"database/sql"
 	"log"
 	"os"
 
+	_ "github.com/lib/pq"
 	"github.com/vertiqo/gator/internal/config"
+	"github.com/vertiqo/gator/internal/database"
 )
 
 type state struct {
 	cfg *config.Config
+	db  *database.Queries
 }
 
 func main() {
@@ -20,9 +24,17 @@ func main() {
 	}
 	appState := state{cfg: &cfg}
 
+	dbURL := cfg.DBURL
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	appState.db = database.New(db)
+
 	cmds := commands{cmds: make(map[string]func(*state, command) error)}
 
 	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
 
 	if len(os.Args) < 2 {
 		log.Fatal("no command provided")
@@ -33,4 +45,5 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
 }
