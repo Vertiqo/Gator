@@ -64,3 +64,23 @@ func handlerReset(s *state, cmd command) error {
 	return nil
 
 }
+
+func handlerListUsers(s *state, cmd command) error {
+	if len(cmd.args) > 0 {
+		return errors.New("users does not take extra arguments")
+	}
+
+	registeredUsers, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		return fmt.Errorf("failed to retreice userlist: %w", err)
+	}
+	for _, username := range registeredUsers {
+		if username == s.cfg.CurrentUser {
+			fmt.Printf("* %v (current)\n", username)
+		} else {
+			fmt.Printf("* %v\n", username)
+		}
+	}
+	return nil
+
+}
