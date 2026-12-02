@@ -27,6 +27,19 @@ func handlerAddFeed(s *state, cmd command) error {
 	if err != nil {
 		return fmt.Errorf("couldnt create the feeds database entry: %w\n", err)
 	}
+
+	follow_params := database.CreateFeedFollowParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		UserID:    currentUser.ID,
+		FeedID:    feed.ID,
+	}
+	_, err = s.db.CreateFeedFollow(context.Background(), follow_params)
+	if err != nil {
+		return err
+	}
+
 	fmt.Printf("%+v\n", feed)
 	return nil
 
