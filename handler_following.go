@@ -3,17 +3,13 @@ package main
 import (
 	"context"
 	"fmt"
+
+	"github.com/vertiqo/gator/internal/database"
 )
 
-func handlerFollowing(s *state, cmd command) error {
+func handlerFollowing(s *state, cmd command, user database.User) error {
 
-	currentUserName := s.cfg.CurrentUser
-	currentUser, err := s.db.GetUser(context.Background(), currentUserName)
-	if err != nil {
-		return fmt.Errorf("couldnt receive saved user: %w\n", err)
-	}
-
-	feeds, err := s.db.GetFeedFollowsForUser(context.Background(), currentUser.ID)
+	feeds, err := s.db.GetFeedFollowsForUser(context.Background(), user.ID)
 	if err != nil {
 		return fmt.Errorf("couldnt receive feeds for given user: %w", err)
 	}

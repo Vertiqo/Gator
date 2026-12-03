@@ -10,16 +10,11 @@ import (
 	"github.com/vertiqo/gator/internal/database"
 )
 
-func handlerFollow(s *state, cmd command) error {
+func handlerFollow(s *state, cmd command, user database.User) error {
 	if len(cmd.args) != 1 {
 		return errors.New("usage: follow <url>")
 	}
 
-	currentUserName := s.cfg.CurrentUser
-	currentUser, err := s.db.GetUser(context.Background(), currentUserName)
-	if err != nil {
-		return fmt.Errorf("couldnt receive saved user: %w\n", err)
-	}
 	feed, err := s.db.GetFeedByUrl(context.Background(), cmd.args[0])
 	if err != nil {
 		return fmt.Errorf("no feed with that url: %w\n", err)
@@ -28,7 +23,7 @@ func handlerFollow(s *state, cmd command) error {
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
-		UserID:    currentUser.ID,
+		UserID:    user.ID,
 		FeedID:    feed.ID,
 	}
 	returnedFeeds, err := s.db.CreateFeedFollow(context.Background(), params)
