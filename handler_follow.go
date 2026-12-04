@@ -17,7 +17,7 @@ func handlerFollow(s *state, cmd command, user database.User) error {
 
 	feed, err := s.db.GetFeedByUrl(context.Background(), cmd.args[0])
 	if err != nil {
-		return fmt.Errorf("no feed with that url: %w\n", err)
+		return fmt.Errorf("no feed with that url: %w", err)
 	}
 	params := database.CreateFeedFollowParams{
 		ID:        uuid.New(),
