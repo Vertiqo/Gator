@@ -2,10 +2,15 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
+
+	"github.com/google/uuid"
+	"github.com/vertiqo/gator/internal/database"
 )
 
 func handlerAgg(s *state, cmd command) error {
@@ -40,8 +45,39 @@ func scrapeFeeds(s *state) {
 		log.Printf("error getting feed under this url: %v", err)
 		return
 	}
-	for _, title := range rss.Channel.Item {
-		fmt.Println(title.Title)
-	}
+	for _, rssfeed := range rss.Channel.Item {
 
+		description := sql.NullString{
+			String: rssfeed.Description,
+			Valid:  rssfeed.Description != "",
+		}
+		publishedAt := sql.NullTime{}
+		publishedAtTime, err := time.Parse(time.RFC1123Z, rssfeed.PubDate)
+		if err == nil {
+			publishedAt = sql.NullTime{
+				Time:  publishedAtTime,
+				Valid: true,
+			}
+
+		}
+
+		params := database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   time.Now(),
+			UpdatedAt:   time.Now(),
+			Title:       rssfeed.Title,
+			Url:         rssfeed.Link,
+			Description: description,
+			PublishedAt: publishedAt,
+			FeedID:      feed.ID,
+		}
+		_, err = s.db.CreatePost(context.Background(), params)
+		if err != nil {
+			if strings.Contains(err.Error(), "duplicate key value violates unique constraint") {
+				continue // Ignore duplicates and move on to the next item
+			}
+			log.Printf("Couldnt create post: %v", err)
+			continue
+		}
+	}
 }
